@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic AI Chat - Discover Islamic Knowledge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .islamic-symbol {
+            font-size: 1.6em;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .ai-message {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 0.75em;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .input-area {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #messageInput {
+            width: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+            min-height: 50px;
+            max-height: 120px;
+        }
+
+        #messageInput:focus {
+            border-color: #3282b8;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .send-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(50, 130, 184, 0.4);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .image-input {
+            display: none;
+        }
+
+        .image-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .image-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3282b8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 10px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .welcome-message h2 {
+            color: #0f4c75;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .quick-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .topic-button {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .topic-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 130, 184, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .input-area {
+                padding: 15px;
+            }
+            
+            .messages-area {
+                padding: 15px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1><span class="islamic-symbol">☪</span> Islamic AI Assistant</h1>
+        </header>
+        
+        <div class="chat-container">
+            <div class="messages-area" id="messagesArea">
+                <div class="welcome-message">
+                    <h2>السلام عليكم ورحمة الله وبركاته</h2>
+                    <p>Welcome to your Islamic AI Assistant! Ask me anything about Islam, share images for discussion, or choose a quick topic below:</p>
+                    
+                    <div class="quick-topics">
+                        <button class="topic-button" onclick="sendQuickTopic('Tell me about the 5 pillars of Islam')">5 Pillars</button>
+                        <button class="topic-button" onclick="sendQuickTopic('Explain the importance of prayer in Islam')">Prayer</button>
+                        <button class="topic-button" onclick="sendQuickTopic('What is Zakat and why is it important?')">Zakat</button>
+                        <button class="topic-button" onclick="sendQuickTopic('Tell me about Islamic history')">History</button>
+                        <button class="topic-button" onclick="sendQuickTopic('Explain Islamic ethics and morals')">Ethics</button>
+                        <button class="topic-button" onclick="sendQuickTopic('What is the significance of Ramadan?')">Ramadan</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Getting response...
+            </div>
+            
+            <div class="input-area">
+                <input type="file" id="imageInput" class="image-input" accept="image/*">
+                <button class="image-button" onclick="document.getElementById('imageInput').click()">📷</button>
+                
+                <div class="input-container">
+                    <textarea id="messageInput" placeholder="Ask anything about Islam..." rows="1"></textarea>
+                </div>
+                
+                <button class="send-button" id="sendButton" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'AIzaSyD2hTi3nidZOMIrO_bTaR3KFCZpNKKhGkM';
+        const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+        
+        let selectedImage = null;
+        let selectedImageData = null;
+
+        // Auto-resize textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Handle Enter key (Shift+Enter for new line)
+        document.getElementById('messageInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Handle image selection
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedImage = file;
+                    selectedImageData = e.target.result;
+                    
+                    // Show preview in input area
+                    showImagePreview(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function showImagePreview(imageSrc) {
+            const inputContainer = document.querySelector('.input-container');
+            
+            // Remove existing preview
+            const existingPreview = inputContainer.querySelector('.image-preview-container');
+            if (existingPreview) {
+                existingPreview.remove();
+            }
+            
+            // Create preview
+            const previewContainer = document.createElement('div');
+            previewContainer.className = 'image-preview-container';
+            previewContainer.style.cssText = 'position: absolute; bottom: 100%; left: 0; background: white; border: 1px solid #ddd; border-radius: 10px; padding: 10px; margin-bottom: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);';
+            
+            const img = document.createElement('img');
+            img.src = imageSrc;
+            img.className = 'image-preview';
+            img.style.cssText = 'max-width: 150px; max-height: 100px; border-radius: 5px;';
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.innerHTML = '×';
+            removeBtn.style.cssText = 'position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-size: 16px;';
+            removeBtn.onclick = function() {
+                selectedImage = null;
+                selectedImageData = null;
+                previewContainer.remove();
+                document.getElementById('imageInput').value = '';
+            };
+            
+            previewContainer.appendChild(img);
+            previewContainer.appendChild(removeBtn);
+            inputContainer.appendChild(previewContainer);
+        }
+
+        function sendQuickTopic(topic) {
+            document.getElementById('messageInput').value = topic;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message && !selectedImage) return;
+            
+            // Clear input and disable button
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            document.getElementById('sendButton').disabled = true;
+            
+            // Remove welcome message if exists
+            const welcomeMessage = document.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            // Add user message to chat
+            if (message || selectedImage) {
+                addMessage(message, 'user', selectedImageData);
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            
+            try {
+                const response = await callGeminiAPI(message, selectedImageData);
+                addMessage(response, 'ai');
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+            }
+            
+            // Hide loading and re-enable button
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('sendButton').disabled = false;
+            
+            // Clear image selection
+            selectedImage = null;
+            selectedImageData = null;
+            const previewContainer = document.querySelector('.image-preview-container');
+            if (previewContainer) {
+                previewContainer.remove();
+            }
+            document.getElementById('imageInput').value = '';
+            
+            // Focus back to input
+            messageInput.focus();
+        }
+
+        async function callGeminiAPI(message, imageData = null) {
+            const islamicContext = "You are an Islamic AI assistant. Please provide accurate, respectful, and well-informed answers about Islamic topics, teachings, history, and practices. Always maintain respect for Islamic values and traditions in your responses. If asked about images, analyze them in an Islamic context if relevant.";
+            
+            let parts = [];
+            
+            if (imageData) {
+                // Convert image to base64 without data URL prefix
+                const base64Data = imageData.split(',')[1];
+                const mimeType = imageData.split(';')[0].split(':')[1];
+                
+                parts.push({
+                    inline_data: {
+                        mime_type: mimeType,
+                        data: base64Data
+                    }
+                });
+                
+                if (message) {
+                    parts.push({
+                        text: islamicContext + "\n\nUser message: " + message + "\n\nPlease analyze the image and respond to the user's message in an Islamic context."
+                    });
+                } else {
+                    parts.push({
+                        text: islamicContext + "\n\nPlease analyze this image from an Islamic perspective and provide relevant insights or information."
+                    });
+                }
+            } else {
+                parts.push({
+                    text: islamicContext + "\n\nUser: " + message
+                });
+            }
+
+            const requestBody = {
+                contents: [{
+                    parts: parts
+                }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 1024,
+                }
+            };
+
+            const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                return data.candidates[0].content.parts[0].text;
+            } else {
+                throw new Error('Unexpected response format');
+            }
+        }
+
+        function addMessage(content, type, imageSrc = null) {
+            const messagesArea = document.getElementById('messagesArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            let messageContent = '';
+            
+            if (imageSrc && type === 'user') {
+                messageContent += `<img src="${imageSrc}" class="image-preview" style="display: block; margin-bottom: 10px;">`;
+            }
+            
+            messageContent += `<div>${content.replace(/\n/g, '<br>')}</div>`;
+            messageContent += `<div class="message-time">${new Date().toLocaleTimeString()}</div>`;
+            
+            messageDiv.innerHTML = messageContent;
+            messagesArea.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // Focus on input when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>
